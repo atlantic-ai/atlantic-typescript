@@ -1,0 +1,152 @@
+import * as core from '../../core';
+import { RunListItemStatus, runListItemStatus } from './RunListItemStatus';
+import { RunListItemPrOutcome, runListItemPrOutcome } from './RunListItemPrOutcome';
+import { RunListItemQaVerdict, runListItemQaVerdict } from './RunListItemQaVerdict';
+import {
+  RunPullRequest,
+  runPullRequest,
+  runPullRequestRequest,
+  runPullRequestResponse,
+} from './RunPullRequest';
+
+export interface RunListItem {
+  id: string;
+  title: string | null;
+  problemSummary: string | null;
+  summary: string | null;
+  status: RunListItemStatus;
+  stage: string;
+  prOutcome: RunListItemPrOutcome | null;
+  qaVerdict: RunListItemQaVerdict | null;
+  /** Pull requests keyed by `owner/repo`. */
+  prsByRepo: Record<string, RunPullRequest>;
+  pullRequestNumber: number | null;
+  createdAt: string;
+}
+
+export namespace RunListItem {
+  export type Status = RunListItemStatus;
+  export const Status = RunListItemStatus;
+  export type PrOutcome = RunListItemPrOutcome;
+  export const PrOutcome = RunListItemPrOutcome;
+  export type QaVerdict = RunListItemQaVerdict;
+  export const QaVerdict = RunListItemQaVerdict;
+}
+
+/**
+ * Cast schema for the RunListItem model — a bare identity (see cast.ts): this
+ * export is never itself used for wire<->app rename, only referenced by name from other files.
+ */
+export const runListItem = core.cast.identity<RunListItem>();
+
+/**
+ * Cast schema for mapping API responses to the RunListItem application shape.
+ * Renames wire keys to idiomatic property names; performs no validation (see cast.ts).
+ */
+export const runListItemResponse = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    const __declaredKeys = new Set<string>([
+      'id',
+      'title',
+      'problemSummary',
+      'summary',
+      'status',
+      'stage',
+      'prOutcome',
+      'qaVerdict',
+      'prsByRepo',
+      'pullRequestNumber',
+      'createdAt',
+    ]);
+    const __extras: { [key: string]: unknown } = {};
+    for (const __key of globalThis.Object.keys(raw as object)) {
+      if (!__declaredKeys.has(__key)) {
+        __extras[__key] = (raw as { [key: string]: unknown })[__key];
+      }
+    }
+    return {
+      ...__extras,
+      id: raw['id'],
+      title: raw['title'],
+      problemSummary: raw['problemSummary'],
+      summary: raw['summary'],
+      status: raw['status'],
+      stage: raw['stage'],
+      prOutcome: raw['prOutcome'],
+      qaVerdict: raw['qaVerdict'],
+      prsByRepo:
+        raw['prsByRepo'] != null
+          ? globalThis.Object.fromEntries(
+              globalThis.Object.entries(raw['prsByRepo'] as object).map(([k, v]: [string, any]) => [
+                k,
+                v == null ? v : runPullRequestResponse.parse(v),
+              ]),
+            )
+          : (raw['prsByRepo'] as any),
+      pullRequestNumber: raw['pullRequestNumber'],
+      createdAt: raw['createdAt'],
+    };
+  },
+  [
+    'id',
+    'title',
+    'problemSummary',
+    'summary',
+    'status',
+    'stage',
+    'prOutcome',
+    'qaVerdict',
+    'prsByRepo',
+    'pullRequestNumber',
+    'createdAt',
+  ],
+);
+
+/**
+ * Cast schema for mapping the RunListItem application shape to API requests.
+ * Renames idiomatic property names back to wire keys; performs no validation (see cast.ts).
+ */
+export const runListItemRequest = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    return {
+      id: raw['id'],
+      title: raw['title'],
+      problemSummary: raw['problemSummary'],
+      summary: raw['summary'],
+      status: raw['status'],
+      stage: raw['stage'],
+      prOutcome: raw['prOutcome'],
+      qaVerdict: raw['qaVerdict'],
+      prsByRepo:
+        raw['prsByRepo'] != null
+          ? globalThis.Object.fromEntries(
+              globalThis.Object.entries(raw['prsByRepo'] as object).map(([k, v]: [string, any]) => [
+                k,
+                v == null ? v : runPullRequestRequest.parse(v),
+              ]),
+            )
+          : (raw['prsByRepo'] as any),
+      pullRequestNumber: raw['pullRequestNumber'],
+      createdAt: raw['createdAt'],
+    };
+  },
+  [
+    'id',
+    'title',
+    'problemSummary',
+    'summary',
+    'status',
+    'stage',
+    'prOutcome',
+    'qaVerdict',
+    'prsByRepo',
+    'pullRequestNumber',
+    'createdAt',
+  ],
+);
