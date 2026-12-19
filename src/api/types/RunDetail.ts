@@ -83,6 +83,8 @@ export interface RunDetail {
   finishedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Opaque identifier of the latest worker recovery. Null until the first recovery. Scheduled retries leave it unchanged. */
+  workerRecoveryId: string | null;
   remedy: RunRemedy | null;
   /** What the run was charged, in US dollars. Null when it was not charged: runs that open no pull request are not. */
   costUsd: number | null;
@@ -161,6 +163,7 @@ export const runDetailResponse = core.cast.object(
       'finishedAt',
       'createdAt',
       'updatedAt',
+      'workerRecoveryId',
       'remedy',
       'costUsd',
       'charged',
@@ -217,6 +220,7 @@ export const runDetailResponse = core.cast.object(
       finishedAt: raw['finishedAt'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
+      workerRecoveryId: raw['workerRecoveryId'],
       remedy: raw['remedy'] == null ? raw['remedy'] : runRemedyResponse.parse(raw['remedy']),
       costUsd: raw['costUsd'],
       charged: raw['charged'],
@@ -263,6 +267,7 @@ export const runDetailResponse = core.cast.object(
     'finishedAt',
     'createdAt',
     'updatedAt',
+    'workerRecoveryId',
     'remedy',
     'costUsd',
     'charged',
@@ -323,6 +328,7 @@ export const runDetailRequest = core.cast.object(
       finishedAt: raw['finishedAt'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
+      workerRecoveryId: raw['workerRecoveryId'],
       remedy: raw['remedy'] == null ? raw['remedy'] : runRemedyRequest.parse(raw['remedy']),
       costUsd: raw['costUsd'],
       charged: raw['charged'],
@@ -369,6 +375,7 @@ export const runDetailRequest = core.cast.object(
     'finishedAt',
     'createdAt',
     'updatedAt',
+    'workerRecoveryId',
     'remedy',
     'costUsd',
     'charged',
