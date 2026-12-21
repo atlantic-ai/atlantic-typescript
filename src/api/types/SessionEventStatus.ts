@@ -7,6 +7,7 @@ export const SessionEventStatus = {
   Pending: 'pending',
   Approved: 'approved',
   Declined: 'declined',
+  Queued: 'queued',
 } as const;
 
 export type SessionEventStatus = (typeof SessionEventStatus)[keyof typeof SessionEventStatus];

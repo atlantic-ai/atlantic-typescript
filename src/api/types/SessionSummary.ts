@@ -15,6 +15,8 @@ export interface SessionSummary {
   autonomy: SessionSummaryAutonomy;
   /** The agent is answering right now. */
   working: boolean;
+  /** The answer being written now, while `working`; null otherwise. Name it when you stop the agent, so that a newer answer someone else started is not stopped instead. */
+  turnId: string | null;
   /** Changes waiting for a member’s approval. */
   pendingApprovals: number;
   createdByUserId: string;
@@ -55,6 +57,7 @@ export const sessionSummaryResponse = core.cast.object(
       'capability',
       'autonomy',
       'working',
+      'turnId',
       'pendingApprovals',
       'createdByUserId',
       'createdByName',
@@ -76,6 +79,7 @@ export const sessionSummaryResponse = core.cast.object(
       capability: raw['capability'],
       autonomy: raw['autonomy'],
       working: raw['working'],
+      turnId: raw['turnId'],
       pendingApprovals: raw['pendingApprovals'],
       createdByUserId: raw['createdByUserId'],
       createdByName: raw['createdByName'],
@@ -91,6 +95,7 @@ export const sessionSummaryResponse = core.cast.object(
     'capability',
     'autonomy',
     'working',
+    'turnId',
     'pendingApprovals',
     'createdByUserId',
     'createdByName',
@@ -116,6 +121,7 @@ export const sessionSummaryRequest = core.cast.object(
       capability: raw['capability'],
       autonomy: raw['autonomy'],
       working: raw['working'],
+      turnId: raw['turnId'],
       pendingApprovals: raw['pendingApprovals'],
       createdByUserId: raw['createdByUserId'],
       createdByName: raw['createdByName'],
@@ -131,6 +137,7 @@ export const sessionSummaryRequest = core.cast.object(
     'capability',
     'autonomy',
     'working',
+    'turnId',
     'pendingApprovals',
     'createdByUserId',
     'createdByName',

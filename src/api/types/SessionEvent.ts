@@ -20,7 +20,7 @@ export interface SessionEvent {
   tool: string | null;
   /** For `tool` and `approval`: what the action was called with. */
   input: Record<string, unknown> | null;
-  /** For `tool`: `running`, `done` or `failed`. For `approval`: `pending` until a member decides, then `approved` or `declined`; `failed` when the approved change could not be made. */
+  /** For `tool`: `running`, `done` or `failed`. For `approval`: `pending` until a member decides, then `approved` or `declined`; `failed` when the approved change could not be made. For `user` and `notice`: `queued` while it waits for the agent, which was answering when it was written; the agent reads it as soon as that answer ends, and the status is then null. */
   status: SessionEventStatus | null;
   /** For `tool` and `approval`: what the action did. */
   output: string | null;
@@ -30,6 +30,10 @@ export interface SessionEvent {
   authorUserId: string | null;
   /** That member’s name, or their email address without one. */
   authorName: string | null;
+  /** On a pending `approval` of an MCP command: the one member who may decide it, the member who ran the command. Null otherwise. */
+  approverUserId: string | null;
+  /** That member’s name, or their email address without one. */
+  approverName: string | null;
   /** Files a member’s message carries, in the order attached. */
   attachments: SessionAttachment[];
   createdAt: string;
@@ -70,6 +74,8 @@ export const sessionEventResponse = core.cast.object(
       'runId',
       'authorUserId',
       'authorName',
+      'approverUserId',
+      'approverName',
       'attachments',
       'createdAt',
       'updatedAt',
@@ -93,6 +99,8 @@ export const sessionEventResponse = core.cast.object(
       runId: raw['runId'],
       authorUserId: raw['authorUserId'],
       authorName: raw['authorName'],
+      approverUserId: raw['approverUserId'],
+      approverName: raw['approverName'],
       attachments: Array.isArray(raw['attachments'])
         ? (raw['attachments'] as any[]).map((v: any) =>
             v == null ? v : sessionAttachmentResponse.parse(v),
@@ -114,6 +122,8 @@ export const sessionEventResponse = core.cast.object(
     'runId',
     'authorUserId',
     'authorName',
+    'approverUserId',
+    'approverName',
     'attachments',
     'createdAt',
     'updatedAt',
@@ -141,6 +151,8 @@ export const sessionEventRequest = core.cast.object(
       runId: raw['runId'],
       authorUserId: raw['authorUserId'],
       authorName: raw['authorName'],
+      approverUserId: raw['approverUserId'],
+      approverName: raw['approverName'],
       attachments: Array.isArray(raw['attachments'])
         ? (raw['attachments'] as any[]).map((v: any) =>
             v == null ? v : sessionAttachmentRequest.parse(v),
@@ -162,6 +174,8 @@ export const sessionEventRequest = core.cast.object(
     'runId',
     'authorUserId',
     'authorName',
+    'approverUserId',
+    'approverName',
     'attachments',
     'createdAt',
     'updatedAt',

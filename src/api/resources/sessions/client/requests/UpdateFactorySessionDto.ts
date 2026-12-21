@@ -16,6 +16,10 @@ export interface UpdateFactorySessionDto {
   capability?: UpdateFactorySessionDtoCapability;
   /** `ask` (default): every change the agent proposes waits for a member’s approval. `auto`: changes are made at once. */
   autonomy?: UpdateFactorySessionDtoAutonomy;
+  /** Repositories to add to the session’s own list, kept with whatever else is on it now (another member may have changed it since you read it). Not with `targetRepos`. */
+  addRepos?: string[];
+  /** Repositories to take off the session’s own list; taking off the last one goes back to the organization’s selection. Not with `targetRepos`. */
+  removeRepos?: string[];
 }
 
 export namespace UpdateFactorySessionDto {

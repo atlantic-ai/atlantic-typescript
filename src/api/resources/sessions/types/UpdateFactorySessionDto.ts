@@ -25,7 +25,13 @@ export const updateFactorySessionDtoResponse = core.cast.object((raw: any): any 
   if (raw === null || raw === undefined) {
     return raw;
   }
-  const __declaredKeys = new Set<string>(['targetRepos', 'capability', 'autonomy']);
+  const __declaredKeys = new Set<string>([
+    'targetRepos',
+    'capability',
+    'autonomy',
+    'addRepos',
+    'removeRepos',
+  ]);
   const __extras: { [key: string]: unknown } = {};
   for (const __key of globalThis.Object.keys(raw as object)) {
     if (!__declaredKeys.has(__key)) {
@@ -37,6 +43,8 @@ export const updateFactorySessionDtoResponse = core.cast.object((raw: any): any 
     targetRepos: raw['targetRepos'],
     capability: raw['capability'],
     autonomy: raw['autonomy'],
+    addRepos: raw['addRepos'],
+    removeRepos: raw['removeRepos'],
   };
 }, []);
 
@@ -52,5 +60,7 @@ export const updateFactorySessionDtoRequest = core.cast.object((raw: any): any =
     targetRepos: raw['targetRepos'],
     capability: raw['capability'],
     autonomy: raw['autonomy'],
+    addRepos: raw['addRepos'],
+    removeRepos: raw['removeRepos'],
   };
 }, []);
