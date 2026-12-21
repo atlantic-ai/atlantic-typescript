@@ -5,6 +5,6 @@ export { DecideFactorySessionApprovalDto } from './DecideFactorySessionApprovalD
 export type { GetDownloadLinkForFileRequest } from './GetDownloadLinkForFileRequest';
 export type { FollowAgentsAnswerRequest } from './FollowAgentsAnswerRequest';
 export type { SendFactorySessionMessageDto } from './SendFactorySessionMessageDto';
-export type { StopAgentRequest } from './StopAgentRequest';
+export type { StopFactorySessionDto } from './StopFactorySessionDto';
 export type { UploadImageForMessageRequest } from './UploadImageForMessageRequest';
 export type { FinishUploadingFileRequest } from './FinishUploadingFileRequest';

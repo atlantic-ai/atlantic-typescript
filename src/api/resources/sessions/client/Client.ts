@@ -25,7 +25,7 @@ import {
   GetSessionRequest,
   ListSessionsRequest,
   SendFactorySessionMessageDto,
-  StopAgentRequest,
+  StopFactorySessionDto,
   UpdateFactorySessionDto,
   UploadImageForMessageRequest,
 } from './requests';
@@ -41,6 +41,7 @@ import {
   sessionAttachmentLinkResponse,
 } from '../../../types/SessionAttachmentLink';
 import { sendFactorySessionMessageDtoRequest } from '../types/SendFactorySessionMessageDto';
+import { stopFactorySessionDtoRequest } from '../types/StopFactorySessionDto';
 import { uploadImageForMessageRequestRequest } from '../types/UploadImageForMessageRequest';
 import { SessionAttachment, sessionAttachmentResponse } from '../../../types/SessionAttachment';
 import {
@@ -412,7 +413,7 @@ Follow the answer with `GET /sessions/{id}/live`, or read `GET /sessions/{id}` u
   }
 
   /**
-   * Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. Refused when a repository is not among the organization’s.
+   * Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. `addRepos` and `removeRepos` change the list as it is now, keeping what another member changed meanwhile. Refused when a repository is not among the organization’s.
    * @param {Atlantic.UpdateFactorySessionDto} request
    * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
    * @returns {HttpResponsePromise<Atlantic.Session>} - The session as it is now.
@@ -478,13 +479,15 @@ Follow the answer with `GET /sessions/{id}/live`, or read `GET /sessions/{id}` u
         targetRepos: request.targetRepos,
         capability: request.capability,
         autonomy: request.autonomy,
+        addRepos: request.addRepos,
+        removeRepos: request.removeRepos,
       })
       .build();
     return this.client.callWithRawResponse<Atlantic.Session>(_request);
   }
 
   /**
-   * Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on. Refused with `409` when the change was already decided.
+   * Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on; decided while it answers, it reads the decision after that answer. Refused with `409` when the change was already decided, and with `403` on an MCP command’s card decided by anyone but the member who ran the command.
    * @param {Atlantic.DecideFactorySessionApprovalDto} request
    * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
    * @returns {HttpResponsePromise<Atlantic.Session>} - The session as it is now.
@@ -712,7 +715,7 @@ Comment lines (`: heartbeat`) keep the connection open. The stream closes after 
   }
 
   /**
-   * Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Refused with `409` while the agent is still answering (wait until `working` is false, or stop it first), and when the organization’s plan allows no more work.
+   * Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Sent while the agent is answering, the message waits in the thread with `status: queued` and the agent answers it as soon as the current answer ends. Refused when the organization’s plan allows no more work.
    * @param {Atlantic.SendFactorySessionMessageDto} request
    * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
    * @returns {HttpResponsePromise<Atlantic.Session>} - The session, with the message in its thread. `working` is true while the agent answers.
@@ -781,8 +784,8 @@ Comment lines (`: heartbeat`) keep the connection open. The stream closes after 
   }
 
   /**
-   * Stops the answer the agent is writing; a notice in the thread says it was stopped. Does nothing when the agent is not answering. Runs the session started keep going.
-   * @param {Atlantic.StopAgentRequest} request
+   * Stops the answer the agent is writing; a notice in the thread says who stopped it. Messages that waited for it stay in the thread, read with the next message. Does nothing when the agent is not answering. Pass the `turnId` you read: when that answer has ended and a newer one is running, nothing is stopped and the request is refused with `409`. Runs the session started keep going.
+   * @param {Atlantic.StopFactorySessionDto} request
    * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
    * @returns {HttpResponsePromise<Atlantic.Session>} - The session as it is now.
    *
@@ -799,13 +802,13 @@ Comment lines (`: heartbeat`) keep the connection open. The stream closes after 
    *     })
    */
   stopAgent(
-    request: Atlantic.StopAgentRequest,
+    request: Atlantic.StopFactorySessionDto,
     requestOptions?: SessionsClient.RequestOptions,
   ): HttpResponsePromise<Atlantic.Session> {
     return HttpResponsePromise.fromPromise(this.__stopAgent(request, requestOptions));
   }
   private async __stopAgent(
-    request: Atlantic.StopAgentRequest,
+    request: Atlantic.StopFactorySessionDto,
     requestOptions?: SessionsClient.RequestOptions,
   ): Promise<WithRawResponse<Atlantic.Session>> {
     const resolvedConfig = this.getResolvedConfig(this.stopAgentConfig, requestOptions);
@@ -818,7 +821,7 @@ Comment lines (`: heartbeat`) keep the connection open. The stream closes after 
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('POST')
       .setPath('/sessions/{id}/stop')
-      .setRequestSchema(core.cast.identity<unknown>())
+      .setRequestSchema(stopFactorySessionDtoRequest)
       .addAuthHeaders(
         await resolveApiKeyAuthHeaders(
           resolvedConfig,
@@ -842,6 +845,8 @@ Comment lines (`: heartbeat`) keep the connection open. The stream closes after 
         key: 'id',
         value: request.id,
       })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({ turnId: request.turnId })
       .build();
     return this.client.callWithRawResponse<Atlantic.Session>(_request);
   }

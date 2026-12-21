@@ -1270,7 +1270,7 @@ await client.sessions.getSession({
 <dl>
 <dd>
 
-Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. Refused when a repository is not among the organization’s.
+Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. `addRepos` and `removeRepos` change the list as it is now, keeping what another member changed meanwhile. Refused when a repository is not among the organization’s.
 
 </dd>
 </dl>
@@ -1335,7 +1335,7 @@ await client.sessions.changeSession({
 <dl>
 <dd>
 
-Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on. Refused with `409` when the change was already decided.
+Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on; decided while it answers, it reads the decision after that answer. Refused with `409` when the change was already decided, and with `403` on an MCP command’s card decided by anyone but the member who ran the command.
 
 </dd>
 </dl>
@@ -1536,7 +1536,7 @@ for await (const item of response) {
 <dl>
 <dd>
 
-Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Refused with `409` while the agent is still answering (wait until `working` is false, or stop it first), and when the organization’s plan allows no more work.
+Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Sent while the agent is answering, the message waits in the thread with `status: queued` and the agent answers it as soon as the current answer ends. Refused when the organization’s plan allows no more work.
 
 </dd>
 </dl>
@@ -1602,7 +1602,7 @@ await client.sessions.sendMessage({
 <dl>
 <dd>
 
-Stops the answer the agent is writing; a notice in the thread says it was stopped. Does nothing when the agent is not answering. Runs the session started keep going.
+Stops the answer the agent is writing; a notice in the thread says who stopped it. Messages that waited for it stay in the thread, read with the next message. Does nothing when the agent is not answering. Pass the `turnId` you read: when that answer has ended and a newer one is running, nothing is stopped and the request is refused with `409`. Runs the session started keep going.
 
 </dd>
 </dl>
@@ -1636,7 +1636,7 @@ await client.sessions.stopAgent({
 <dl>
 <dd>
 
-**request:** `Atlantic.StopAgentRequest`
+**request:** `Atlantic.StopFactorySessionDto`
 
 </dd>
 </dl>
@@ -1818,7 +1818,7 @@ A file of any type, up to 512 MB, is uploaded in three steps: 1. Call this with 
 await client.sessions.startUploadingFile({
   organizationId: '3065843a-ead4-4cbe-924c-c8ebbaaf55ee',
   name: 'name',
-  bytes: 515506957.3,
+  bytes: 121285964.38,
 });
 ```
 
@@ -2659,7 +2659,7 @@ await client.wiki.listWikiEntries({
   status: 'active',
   runId: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   ids: ['9e87fed6-5634-4f62-b06c-f71f2c14463f'],
-  minConfidence: 0.26,
+  minConfidence: 0.68,
 });
 ```
 
@@ -3196,7 +3196,7 @@ Starts writing the repository’s wiki, or writing it again from the latest comm
 ```typescript
 await client.wiki.generateRepositoryWiki({
   organizationId: '26760b72-ab32-40ef-bbb2-65de3b5a8a5d',
-  repository: 'XzV576Z/fiw1ahx',
+  repository: 'M-1wAUP/QNgm4u',
 });
 ```
 
