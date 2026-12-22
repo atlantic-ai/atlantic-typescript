@@ -18,13 +18,16 @@ import { AtlanticEnvironment } from '../../../../http/environment';
 import { SessionSummary, sessionSummaryResponse } from '../../../types/SessionSummary';
 import { Error_ } from '../../../types/Error_';
 import {
+  ChangeWhoSeesSessionRequest,
   DecideFactorySessionApprovalDto,
   FinishUploadingFileRequest,
   FollowAgentsAnswerRequest,
   GetDownloadLinkForFileRequest,
   GetSessionRequest,
+  GetWhoSeesSessionRequest,
   ListSessionsRequest,
   SendFactorySessionMessageDto,
+  ShareSessionRequest,
   StopFactorySessionDto,
   UpdateFactorySessionDto,
   UploadImageForMessageRequest,
@@ -35,6 +38,15 @@ import {
 } from '../types/StartFactorySessionDto';
 import { Session, sessionResponse } from '../../../types/Session';
 import { updateFactorySessionDtoRequest } from '../types/UpdateFactorySessionDto';
+import { WorkAccess, workAccessResponse } from '../../../types/WorkAccess';
+import {
+  UpdateFactoryWorkAccessDto,
+  updateFactoryWorkAccessDtoRequest,
+} from '../../../types/UpdateFactoryWorkAccessDto';
+import {
+  ReplaceFactoryWorkGrantsDto,
+  replaceFactoryWorkGrantsDtoRequest,
+} from '../../../types/ReplaceFactoryWorkGrantsDto';
 import { decideFactorySessionApprovalDtoRequest } from '../types/DecideFactorySessionApprovalDto';
 import {
   SessionAttachmentLink,
@@ -71,6 +83,12 @@ export class SessionsClient extends BaseService {
   protected getSessionConfig?: Partial<BaseClientOptions>;
 
   protected changeSessionConfig?: Partial<BaseClientOptions>;
+
+  protected getWhoSeesSessionConfig?: Partial<BaseClientOptions>;
+
+  protected changeWhoSeesSessionConfig?: Partial<BaseClientOptions>;
+
+  protected shareSessionConfig?: Partial<BaseClientOptions>;
 
   protected approveOrDeclineProposedChangeConfig?: Partial<BaseClientOptions>;
 
@@ -125,6 +143,36 @@ export class SessionsClient extends BaseService {
    */
   protected setChangeSessionConfig(config: Partial<BaseClientOptions>): this {
     this.changeSessionConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for getWhoSeesSession.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setGetWhoSeesSessionConfig(config: Partial<BaseClientOptions>): this {
+    this.getWhoSeesSessionConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for changeWhoSeesSession.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setChangeWhoSeesSessionConfig(config: Partial<BaseClientOptions>): this {
+    this.changeWhoSeesSessionConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for shareSession.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setShareSessionConfig(config: Partial<BaseClientOptions>): this {
+    this.shareSessionConfig = config;
     return this;
   }
 
@@ -484,6 +532,216 @@ Follow the answer with `GET /sessions/{id}/live`, or read `GET /sessions/{id}` u
       })
       .build();
     return this.client.callWithRawResponse<Atlantic.Session>(_request);
+  }
+
+  /**
+   * The session’s visibility, what the organization may do with it, and every member and group it is shared with.
+   * @param {Atlantic.GetWhoSeesSessionRequest} request
+   * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<Atlantic.WorkAccess>} - Who sees the session.
+   *
+   * @throws {@link Atlantic.BadRequestError}
+   * @throws {@link Atlantic.UnauthorizedError}
+   * @throws {@link Atlantic.NotFoundError}
+   * @throws {@link Atlantic.TooManyRequestsError}
+   * @throws {@link errors.AtlanticError}
+   * @throws {@link errors.AtlanticTimeoutError}
+   *
+   * @example
+   *     await client.sessions.getWhoSeesSession({
+   *         id: "id"
+   *     })
+   */
+  getWhoSeesSession(
+    request: Atlantic.GetWhoSeesSessionRequest,
+    requestOptions?: SessionsClient.RequestOptions,
+  ): HttpResponsePromise<Atlantic.WorkAccess> {
+    return HttpResponsePromise.fromPromise(this.__getWhoSeesSession(request, requestOptions));
+  }
+  private async __getWhoSeesSession(
+    request: Atlantic.GetWhoSeesSessionRequest,
+    requestOptions?: SessionsClient.RequestOptions,
+  ): Promise<WithRawResponse<Atlantic.WorkAccess>> {
+    const resolvedConfig = this.getResolvedConfig(this.getWhoSeesSessionConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/sessions/{id}/access')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveApiKeyAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              (await Supplier.get(resolvedConfig?.apiKey)) ?? process.env?.['ATLANTIC_API_KEY'],
+              "Please provide 'apiKey' when initializing the client, or set the 'ATLANTIC_API_KEY' environment variable",
+            ),
+          'Authorization',
+          'ApiKey',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: workAccessResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 404, 429])
+      .addPathParam({
+        key: 'id',
+        value: request.id,
+      })
+      .build();
+    return this.client.callWithRawResponse<Atlantic.WorkAccess>(_request);
+  }
+
+  /**
+   * Changes the session’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+   * @param {Atlantic.ChangeWhoSeesSessionRequest} request
+   * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<Atlantic.WorkAccess>} - Who sees the session now.
+   *
+   * @throws {@link Atlantic.BadRequestError}
+   * @throws {@link Atlantic.UnauthorizedError}
+   * @throws {@link Atlantic.NotFoundError}
+   * @throws {@link Atlantic.TooManyRequestsError}
+   * @throws {@link errors.AtlanticError}
+   * @throws {@link errors.AtlanticTimeoutError}
+   *
+   * @example
+   *     await client.sessions.changeWhoSeesSession({
+   *         id: "id",
+   *         body: {}
+   *     })
+   */
+  changeWhoSeesSession(
+    request: Atlantic.ChangeWhoSeesSessionRequest,
+    requestOptions?: SessionsClient.RequestOptions,
+  ): HttpResponsePromise<Atlantic.WorkAccess> {
+    return HttpResponsePromise.fromPromise(this.__changeWhoSeesSession(request, requestOptions));
+  }
+  private async __changeWhoSeesSession(
+    request: Atlantic.ChangeWhoSeesSessionRequest,
+    requestOptions?: SessionsClient.RequestOptions,
+  ): Promise<WithRawResponse<Atlantic.WorkAccess>> {
+    const resolvedConfig = this.getResolvedConfig(this.changeWhoSeesSessionConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('PATCH')
+      .setPath('/sessions/{id}/access')
+      .setRequestSchema(updateFactoryWorkAccessDtoRequest)
+      .addAuthHeaders(
+        await resolveApiKeyAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              (await Supplier.get(resolvedConfig?.apiKey)) ?? process.env?.['ATLANTIC_API_KEY'],
+              "Please provide 'apiKey' when initializing the client, or set the 'ATLANTIC_API_KEY' environment variable",
+            ),
+          'Authorization',
+          'ApiKey',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: workAccessResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 404, 429])
+      .addPathParam({
+        key: 'id',
+        value: request.id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request.body)
+      .build();
+    return this.client.callWithRawResponse<Atlantic.WorkAccess>(_request);
+  }
+
+  /**
+   * Replaces every member and group the session is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+   * @param {Atlantic.ShareSessionRequest} request
+   * @param {SessionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<Atlantic.WorkAccess>} - Who sees the session now.
+   *
+   * @throws {@link Atlantic.BadRequestError}
+   * @throws {@link Atlantic.UnauthorizedError}
+   * @throws {@link Atlantic.NotFoundError}
+   * @throws {@link Atlantic.TooManyRequestsError}
+   * @throws {@link errors.AtlanticError}
+   * @throws {@link errors.AtlanticTimeoutError}
+   *
+   * @example
+   *     await client.sessions.shareSession({
+   *         id: "id",
+   *         body: {
+   *             grants: [{
+   *                 principalType: "user",
+   *                 principalId: "principalId",
+   *                 access: "view"
+   *             }]
+   *         }
+   *     })
+   */
+  shareSession(
+    request: Atlantic.ShareSessionRequest,
+    requestOptions?: SessionsClient.RequestOptions,
+  ): HttpResponsePromise<Atlantic.WorkAccess> {
+    return HttpResponsePromise.fromPromise(this.__shareSession(request, requestOptions));
+  }
+  private async __shareSession(
+    request: Atlantic.ShareSessionRequest,
+    requestOptions?: SessionsClient.RequestOptions,
+  ): Promise<WithRawResponse<Atlantic.WorkAccess>> {
+    const resolvedConfig = this.getResolvedConfig(this.shareSessionConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('PUT')
+      .setPath('/sessions/{id}/access/grants')
+      .setRequestSchema(replaceFactoryWorkGrantsDtoRequest)
+      .addAuthHeaders(
+        await resolveApiKeyAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              (await Supplier.get(resolvedConfig?.apiKey)) ?? process.env?.['ATLANTIC_API_KEY'],
+              "Please provide 'apiKey' when initializing the client, or set the 'ATLANTIC_API_KEY' environment variable",
+            ),
+          'Authorization',
+          'ApiKey',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: workAccessResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 404, 429])
+      .addPathParam({
+        key: 'id',
+        value: request.id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request.body)
+      .build();
+    return this.client.callWithRawResponse<Atlantic.WorkAccess>(_request);
   }
 
   /**

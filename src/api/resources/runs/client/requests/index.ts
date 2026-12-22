@@ -1,5 +1,8 @@
 export type { ListRunsRequest } from './ListRunsRequest';
 export type { GetRunRequest } from './GetRunRequest';
+export type { GetWhoSeesRunRequest } from './GetWhoSeesRunRequest';
+export type { ChangeWhoSeesRunRequest } from './ChangeWhoSeesRunRequest';
+export type { ShareRunRequest } from './ShareRunRequest';
 export type { CancelRunRequest } from './CancelRunRequest';
 export type { GetRunsCodeChangesRequest } from './GetRunsCodeChangesRequest';
 export type { GetSignInLinkToRunsPreviewRequest } from './GetSignInLinkToRunsPreviewRequest';

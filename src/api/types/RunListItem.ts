@@ -2,6 +2,8 @@ import * as core from '../../core';
 import { RunListItemStatus, runListItemStatus } from './RunListItemStatus';
 import { RunListItemPrOutcome, runListItemPrOutcome } from './RunListItemPrOutcome';
 import { RunListItemQaVerdict, runListItemQaVerdict } from './RunListItemQaVerdict';
+import { RunListItemVisibility, runListItemVisibility } from './RunListItemVisibility';
+import { RunListItemOrgAccess, runListItemOrgAccess } from './RunListItemOrgAccess';
 import {
   RunPullRequest,
   runPullRequest,
@@ -22,6 +24,10 @@ export interface RunListItem {
   prsByRepo: Record<string, RunPullRequest>;
   pullRequestNumber: number | null;
   createdAt: string;
+  /** Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with. */
+  visibility: RunListItemVisibility;
+  /** What the organization may do with an `org` run. */
+  orgAccess: RunListItemOrgAccess;
 }
 
 export namespace RunListItem {
@@ -31,6 +37,10 @@ export namespace RunListItem {
   export const PrOutcome = RunListItemPrOutcome;
   export type QaVerdict = RunListItemQaVerdict;
   export const QaVerdict = RunListItemQaVerdict;
+  export type Visibility = RunListItemVisibility;
+  export const Visibility = RunListItemVisibility;
+  export type OrgAccess = RunListItemOrgAccess;
+  export const OrgAccess = RunListItemOrgAccess;
 }
 
 /**
@@ -60,6 +70,8 @@ export const runListItemResponse = core.cast.object(
       'prsByRepo',
       'pullRequestNumber',
       'createdAt',
+      'visibility',
+      'orgAccess',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -88,6 +100,8 @@ export const runListItemResponse = core.cast.object(
           : (raw['prsByRepo'] as any),
       pullRequestNumber: raw['pullRequestNumber'],
       createdAt: raw['createdAt'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
     };
   },
   [
@@ -102,6 +116,8 @@ export const runListItemResponse = core.cast.object(
     'prsByRepo',
     'pullRequestNumber',
     'createdAt',
+    'visibility',
+    'orgAccess',
   ],
 );
 
@@ -134,6 +150,8 @@ export const runListItemRequest = core.cast.object(
           : (raw['prsByRepo'] as any),
       pullRequestNumber: raw['pullRequestNumber'],
       createdAt: raw['createdAt'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
     };
   },
   [
@@ -148,5 +166,7 @@ export const runListItemRequest = core.cast.object(
     'prsByRepo',
     'pullRequestNumber',
     'createdAt',
+    'visibility',
+    'orgAccess',
   ],
 );

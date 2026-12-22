@@ -1,4 +1,6 @@
 import * as core from '../../core';
+import { SessionSummaryVisibility, sessionSummaryVisibility } from './SessionSummaryVisibility';
+import { SessionSummaryOrgAccess, sessionSummaryOrgAccess } from './SessionSummaryOrgAccess';
 import { SessionSummaryCapability, sessionSummaryCapability } from './SessionSummaryCapability';
 import { SessionSummaryAutonomy, sessionSummaryAutonomy } from './SessionSummaryAutonomy';
 
@@ -7,6 +9,10 @@ export interface SessionSummary {
   organizationId: string;
   /** The first line of the first message. */
   title: string;
+  /** Who sees the session: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /sessions/{id}/access`). */
+  visibility: SessionSummaryVisibility;
+  /** What the organization may do in an `org` session: `edit` (send, decide, stop) or only `view`. */
+  orgAccess: SessionSummaryOrgAccess;
   /** Repositories, each `owner/repo`, the session’s runs may change. Null uses the organization’s own selection. */
   targetRepos: string[] | null;
   /** The capability tier the session’s runs start at, or `auto`. Null follows the organization’s preset. */
@@ -28,6 +34,10 @@ export interface SessionSummary {
 }
 
 export namespace SessionSummary {
+  export type Visibility = SessionSummaryVisibility;
+  export const Visibility = SessionSummaryVisibility;
+  export type OrgAccess = SessionSummaryOrgAccess;
+  export const OrgAccess = SessionSummaryOrgAccess;
   export type Capability = SessionSummaryCapability;
   export const Capability = SessionSummaryCapability;
   export type Autonomy = SessionSummaryAutonomy;
@@ -53,6 +63,8 @@ export const sessionSummaryResponse = core.cast.object(
       'id',
       'organizationId',
       'title',
+      'visibility',
+      'orgAccess',
       'targetRepos',
       'capability',
       'autonomy',
@@ -75,6 +87,8 @@ export const sessionSummaryResponse = core.cast.object(
       id: raw['id'],
       organizationId: raw['organizationId'],
       title: raw['title'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       targetRepos: raw['targetRepos'],
       capability: raw['capability'],
       autonomy: raw['autonomy'],
@@ -91,6 +105,8 @@ export const sessionSummaryResponse = core.cast.object(
     'id',
     'organizationId',
     'title',
+    'visibility',
+    'orgAccess',
     'targetRepos',
     'capability',
     'autonomy',
@@ -117,6 +133,8 @@ export const sessionSummaryRequest = core.cast.object(
       id: raw['id'],
       organizationId: raw['organizationId'],
       title: raw['title'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       targetRepos: raw['targetRepos'],
       capability: raw['capability'],
       autonomy: raw['autonomy'],
@@ -133,6 +151,8 @@ export const sessionSummaryRequest = core.cast.object(
     'id',
     'organizationId',
     'title',
+    'visibility',
+    'orgAccess',
     'targetRepos',
     'capability',
     'autonomy',
