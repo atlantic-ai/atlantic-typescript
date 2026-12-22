@@ -1,6 +1,9 @@
 export type { ListSessionsRequest } from './ListSessionsRequest';
 export type { GetSessionRequest } from './GetSessionRequest';
 export { UpdateFactorySessionDto } from './UpdateFactorySessionDto';
+export type { GetWhoSeesSessionRequest } from './GetWhoSeesSessionRequest';
+export type { ChangeWhoSeesSessionRequest } from './ChangeWhoSeesSessionRequest';
+export type { ShareSessionRequest } from './ShareSessionRequest';
 export { DecideFactorySessionApprovalDto } from './DecideFactorySessionApprovalDto';
 export type { GetDownloadLinkForFileRequest } from './GetDownloadLinkForFileRequest';
 export type { FollowAgentsAnswerRequest } from './FollowAgentsAnswerRequest';

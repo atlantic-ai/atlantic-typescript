@@ -1,4 +1,6 @@
 import * as core from '../../core';
+import { SessionVisibility, sessionVisibility } from './SessionVisibility';
+import { SessionOrgAccess, sessionOrgAccess } from './SessionOrgAccess';
 import { SessionCapability, sessionCapability } from './SessionCapability';
 import { SessionAutonomy, sessionAutonomy } from './SessionAutonomy';
 import {
@@ -26,6 +28,10 @@ export interface Session {
   organizationId: string;
   /** The first line of the first message. */
   title: string;
+  /** Who sees the session: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /sessions/{id}/access`). */
+  visibility: SessionVisibility;
+  /** What the organization may do in an `org` session: `edit` (send, decide, stop) or only `view`. */
+  orgAccess: SessionOrgAccess;
   /** Repositories, each `owner/repo`, the session’s runs may change. Null uses the organization’s own selection. */
   targetRepos: string[] | null;
   /** The capability tier the session’s runs start at, or `auto`. Null follows the organization’s preset. */
@@ -44,6 +50,8 @@ export interface Session {
   createdAt: string;
   /** The last activity: lists are ordered by it, newest first. */
   updatedAt: string;
+  /** Whether you may act in the session: send messages, decide approvals, stop it. */
+  canEdit: boolean;
   /** The thread, oldest first. */
   events: SessionEvent[];
   /** Every run the session started or acted on, oldest first. */
@@ -53,6 +61,10 @@ export interface Session {
 }
 
 export namespace Session {
+  export type Visibility = SessionVisibility;
+  export const Visibility = SessionVisibility;
+  export type OrgAccess = SessionOrgAccess;
+  export const OrgAccess = SessionOrgAccess;
   export type Capability = SessionCapability;
   export const Capability = SessionCapability;
   export type Autonomy = SessionAutonomy;
@@ -78,6 +90,8 @@ export const sessionResponse = core.cast.object(
       'id',
       'organizationId',
       'title',
+      'visibility',
+      'orgAccess',
       'targetRepos',
       'capability',
       'autonomy',
@@ -88,6 +102,7 @@ export const sessionResponse = core.cast.object(
       'createdByName',
       'createdAt',
       'updatedAt',
+      'canEdit',
       'events',
       'runs',
       'pullRequests',
@@ -104,6 +119,8 @@ export const sessionResponse = core.cast.object(
       id: raw['id'],
       organizationId: raw['organizationId'],
       title: raw['title'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       targetRepos: raw['targetRepos'],
       capability: raw['capability'],
       autonomy: raw['autonomy'],
@@ -114,6 +131,7 @@ export const sessionResponse = core.cast.object(
       createdByName: raw['createdByName'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
+      canEdit: raw['canEdit'],
       events: Array.isArray(raw['events'])
         ? (raw['events'] as any[]).map((v: any) => (v == null ? v : sessionEventResponse.parse(v)))
         : (raw['events'] as any),
@@ -135,6 +153,8 @@ export const sessionResponse = core.cast.object(
     'id',
     'organizationId',
     'title',
+    'visibility',
+    'orgAccess',
     'targetRepos',
     'capability',
     'autonomy',
@@ -145,6 +165,7 @@ export const sessionResponse = core.cast.object(
     'createdByName',
     'createdAt',
     'updatedAt',
+    'canEdit',
     'events',
     'runs',
     'pullRequests',
@@ -165,6 +186,8 @@ export const sessionRequest = core.cast.object(
       id: raw['id'],
       organizationId: raw['organizationId'],
       title: raw['title'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       targetRepos: raw['targetRepos'],
       capability: raw['capability'],
       autonomy: raw['autonomy'],
@@ -175,6 +198,7 @@ export const sessionRequest = core.cast.object(
       createdByName: raw['createdByName'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
+      canEdit: raw['canEdit'],
       events: Array.isArray(raw['events'])
         ? (raw['events'] as any[]).map((v: any) => (v == null ? v : sessionEventRequest.parse(v)))
         : (raw['events'] as any),
@@ -194,6 +218,8 @@ export const sessionRequest = core.cast.object(
     'id',
     'organizationId',
     'title',
+    'visibility',
+    'orgAccess',
     'targetRepos',
     'capability',
     'autonomy',
@@ -204,6 +230,7 @@ export const sessionRequest = core.cast.object(
     'createdByName',
     'createdAt',
     'updatedAt',
+    'canEdit',
     'events',
     'runs',
     'pullRequests',

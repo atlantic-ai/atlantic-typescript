@@ -7,6 +7,8 @@ import { RunPreviewStatus, runPreviewStatus } from './RunPreviewStatus';
 import { RunQaVerdict, runQaVerdict } from './RunQaVerdict';
 import { QaCoverageVerdict, qaCoverageVerdict } from './QaCoverageVerdict';
 import { RunMobileQaVerdict, runMobileQaVerdict } from './RunMobileQaVerdict';
+import { RunVisibility, runVisibility } from './RunVisibility';
+import { RunOrgAccess, runOrgAccess } from './RunOrgAccess';
 import {
   RunPullRequest,
   runPullRequest,
@@ -71,6 +73,10 @@ export interface Run {
   error: string | null;
   startedAt: string | null;
   finishedAt: string | null;
+  /** Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /runs/{id}/access`). */
+  visibility: RunVisibility;
+  /** What the organization may do with an `org` run. */
+  orgAccess: RunOrgAccess;
   createdAt: string;
   updatedAt: string;
 }
@@ -88,6 +94,10 @@ export namespace Run {
   export const QaVerdict = RunQaVerdict;
   export type MobileQaVerdict = RunMobileQaVerdict;
   export const MobileQaVerdict = RunMobileQaVerdict;
+  export type Visibility = RunVisibility;
+  export const Visibility = RunVisibility;
+  export type OrgAccess = RunOrgAccess;
+  export const OrgAccess = RunOrgAccess;
 }
 
 /**
@@ -138,6 +148,8 @@ export const runResponse = core.cast.object(
       'error',
       'startedAt',
       'finishedAt',
+      'visibility',
+      'orgAccess',
       'createdAt',
       'updatedAt',
     ]);
@@ -189,6 +201,8 @@ export const runResponse = core.cast.object(
       error: raw['error'],
       startedAt: raw['startedAt'],
       finishedAt: raw['finishedAt'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
     };
@@ -226,6 +240,8 @@ export const runResponse = core.cast.object(
     'error',
     'startedAt',
     'finishedAt',
+    'visibility',
+    'orgAccess',
     'createdAt',
     'updatedAt',
   ],
@@ -281,6 +297,8 @@ export const runRequest = core.cast.object(
       error: raw['error'],
       startedAt: raw['startedAt'],
       finishedAt: raw['finishedAt'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
     };
@@ -318,6 +336,8 @@ export const runRequest = core.cast.object(
     'error',
     'startedAt',
     'finishedAt',
+    'visibility',
+    'orgAccess',
     'createdAt',
     'updatedAt',
   ],

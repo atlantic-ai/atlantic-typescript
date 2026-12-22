@@ -18,24 +18,36 @@ import { RunListItem, runListItemResponse } from '../../../types/RunListItem';
 import { Error_ } from '../../../types/Error_';
 import {
   CancelRunRequest,
+  ChangeWhoSeesRunRequest,
   CountRunsRequest,
   GetRunRequest,
   GetRunsCodeChangesRequest,
   GetRunsTestCoverageRequest,
   GetRunsTimelineRequest,
   GetSignInLinkToRunsPreviewRequest,
+  GetWhoSeesRunRequest,
   ListRunsPreviewShareLinksRequest,
   ListRunsRequest,
   ListRunsTestRecordingsRequest,
   RequestFixesDto,
   RerunRunDto,
   RevokePreviewShareLinkRequest,
+  ShareRunRequest,
   ShareRunsPreviewRequest,
   SubmitQaLoginDto,
 } from './requests';
 import { StartRunDto, startRunDtoRequest } from '../types/StartRunDto';
 import { Run, runResponse } from '../../../types/Run';
 import { RunDetail, runDetailResponse } from '../../../types/RunDetail';
+import { WorkAccess, workAccessResponse } from '../../../types/WorkAccess';
+import {
+  UpdateFactoryWorkAccessDto,
+  updateFactoryWorkAccessDtoRequest,
+} from '../../../types/UpdateFactoryWorkAccessDto';
+import {
+  ReplaceFactoryWorkGrantsDto,
+  replaceFactoryWorkGrantsDtoRequest,
+} from '../../../types/ReplaceFactoryWorkGrantsDto';
 import { RunFileDiff, runFileDiffResponse } from '../../../types/RunFileDiff';
 import { PreviewAccess, previewAccessResponse } from '../../../types/PreviewAccess';
 import { PreviewShare, previewShareResponse } from '../../../types/PreviewShare';
@@ -68,6 +80,12 @@ export class RunsClient extends BaseService {
   protected startRunConfig?: Partial<BaseClientOptions>;
 
   protected getRunConfig?: Partial<BaseClientOptions>;
+
+  protected getWhoSeesRunConfig?: Partial<BaseClientOptions>;
+
+  protected changeWhoSeesRunConfig?: Partial<BaseClientOptions>;
+
+  protected shareRunConfig?: Partial<BaseClientOptions>;
 
   protected cancelRunConfig?: Partial<BaseClientOptions>;
 
@@ -122,6 +140,36 @@ export class RunsClient extends BaseService {
    */
   protected setGetRunConfig(config: Partial<BaseClientOptions>): this {
     this.getRunConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for getWhoSeesRun.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setGetWhoSeesRunConfig(config: Partial<BaseClientOptions>): this {
+    this.getWhoSeesRunConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for changeWhoSeesRun.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setChangeWhoSeesRunConfig(config: Partial<BaseClientOptions>): this {
+    this.changeWhoSeesRunConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for shareRun.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setShareRunConfig(config: Partial<BaseClientOptions>): this {
+    this.shareRunConfig = config;
     return this;
   }
 
@@ -465,6 +513,216 @@ A task start is safe to retry: the same `streamId` returns the run the first req
       })
       .build();
     return this.client.callWithRawResponse<Atlantic.RunDetail>(_request);
+  }
+
+  /**
+   * The run’s visibility, what the organization may do with it, and every member and group it is shared with.
+   * @param {Atlantic.GetWhoSeesRunRequest} request
+   * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<Atlantic.WorkAccess>} - Who sees the run.
+   *
+   * @throws {@link Atlantic.BadRequestError}
+   * @throws {@link Atlantic.UnauthorizedError}
+   * @throws {@link Atlantic.NotFoundError}
+   * @throws {@link Atlantic.TooManyRequestsError}
+   * @throws {@link errors.AtlanticError}
+   * @throws {@link errors.AtlanticTimeoutError}
+   *
+   * @example
+   *     await client.runs.getWhoSeesRun({
+   *         id: "id"
+   *     })
+   */
+  getWhoSeesRun(
+    request: Atlantic.GetWhoSeesRunRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): HttpResponsePromise<Atlantic.WorkAccess> {
+    return HttpResponsePromise.fromPromise(this.__getWhoSeesRun(request, requestOptions));
+  }
+  private async __getWhoSeesRun(
+    request: Atlantic.GetWhoSeesRunRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): Promise<WithRawResponse<Atlantic.WorkAccess>> {
+    const resolvedConfig = this.getResolvedConfig(this.getWhoSeesRunConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/runs/{id}/access')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveApiKeyAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              (await Supplier.get(resolvedConfig?.apiKey)) ?? process.env?.['ATLANTIC_API_KEY'],
+              "Please provide 'apiKey' when initializing the client, or set the 'ATLANTIC_API_KEY' environment variable",
+            ),
+          'Authorization',
+          'ApiKey',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: workAccessResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 404, 429])
+      .addPathParam({
+        key: 'id',
+        value: request.id,
+      })
+      .build();
+    return this.client.callWithRawResponse<Atlantic.WorkAccess>(_request);
+  }
+
+  /**
+   * Changes the run’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+   * @param {Atlantic.ChangeWhoSeesRunRequest} request
+   * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<Atlantic.WorkAccess>} - Who sees the run now.
+   *
+   * @throws {@link Atlantic.BadRequestError}
+   * @throws {@link Atlantic.UnauthorizedError}
+   * @throws {@link Atlantic.NotFoundError}
+   * @throws {@link Atlantic.TooManyRequestsError}
+   * @throws {@link errors.AtlanticError}
+   * @throws {@link errors.AtlanticTimeoutError}
+   *
+   * @example
+   *     await client.runs.changeWhoSeesRun({
+   *         id: "id",
+   *         body: {}
+   *     })
+   */
+  changeWhoSeesRun(
+    request: Atlantic.ChangeWhoSeesRunRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): HttpResponsePromise<Atlantic.WorkAccess> {
+    return HttpResponsePromise.fromPromise(this.__changeWhoSeesRun(request, requestOptions));
+  }
+  private async __changeWhoSeesRun(
+    request: Atlantic.ChangeWhoSeesRunRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): Promise<WithRawResponse<Atlantic.WorkAccess>> {
+    const resolvedConfig = this.getResolvedConfig(this.changeWhoSeesRunConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('PATCH')
+      .setPath('/runs/{id}/access')
+      .setRequestSchema(updateFactoryWorkAccessDtoRequest)
+      .addAuthHeaders(
+        await resolveApiKeyAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              (await Supplier.get(resolvedConfig?.apiKey)) ?? process.env?.['ATLANTIC_API_KEY'],
+              "Please provide 'apiKey' when initializing the client, or set the 'ATLANTIC_API_KEY' environment variable",
+            ),
+          'Authorization',
+          'ApiKey',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: workAccessResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 404, 429])
+      .addPathParam({
+        key: 'id',
+        value: request.id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request.body)
+      .build();
+    return this.client.callWithRawResponse<Atlantic.WorkAccess>(_request);
+  }
+
+  /**
+   * Replaces every member and group the run is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+   * @param {Atlantic.ShareRunRequest} request
+   * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+   * @returns {HttpResponsePromise<Atlantic.WorkAccess>} - Who sees the run now.
+   *
+   * @throws {@link Atlantic.BadRequestError}
+   * @throws {@link Atlantic.UnauthorizedError}
+   * @throws {@link Atlantic.NotFoundError}
+   * @throws {@link Atlantic.TooManyRequestsError}
+   * @throws {@link errors.AtlanticError}
+   * @throws {@link errors.AtlanticTimeoutError}
+   *
+   * @example
+   *     await client.runs.shareRun({
+   *         id: "id",
+   *         body: {
+   *             grants: [{
+   *                 principalType: "user",
+   *                 principalId: "principalId",
+   *                 access: "view"
+   *             }]
+   *         }
+   *     })
+   */
+  shareRun(
+    request: Atlantic.ShareRunRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): HttpResponsePromise<Atlantic.WorkAccess> {
+    return HttpResponsePromise.fromPromise(this.__shareRun(request, requestOptions));
+  }
+  private async __shareRun(
+    request: Atlantic.ShareRunRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): Promise<WithRawResponse<Atlantic.WorkAccess>> {
+    const resolvedConfig = this.getResolvedConfig(this.shareRunConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('PUT')
+      .setPath('/runs/{id}/access/grants')
+      .setRequestSchema(replaceFactoryWorkGrantsDtoRequest)
+      .addAuthHeaders(
+        await resolveApiKeyAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              (await Supplier.get(resolvedConfig?.apiKey)) ?? process.env?.['ATLANTIC_API_KEY'],
+              "Please provide 'apiKey' when initializing the client, or set the 'ATLANTIC_API_KEY' environment variable",
+            ),
+          'Authorization',
+          'ApiKey',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: workAccessResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 404, 429])
+      .addPathParam({
+        key: 'id',
+        value: request.id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request.body)
+      .build();
+    return this.client.callWithRawResponse<Atlantic.WorkAccess>(_request);
   }
 
   /**

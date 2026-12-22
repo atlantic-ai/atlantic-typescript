@@ -10,6 +10,8 @@ import {
   runDetailQaCoverageVerdict,
 } from './RunDetailQaCoverageVerdict';
 import { RunDetailMobileQaVerdict, runDetailMobileQaVerdict } from './RunDetailMobileQaVerdict';
+import { RunDetailVisibility, runDetailVisibility } from './RunDetailVisibility';
+import { RunDetailOrgAccess, runDetailOrgAccess } from './RunDetailOrgAccess';
 import { RunRemedy, runRemedy, runRemedyRequest, runRemedyResponse } from './RunRemedy';
 import {
   RunPushedBranch,
@@ -81,6 +83,10 @@ export interface RunDetail {
   error: string | null;
   startedAt: string | null;
   finishedAt: string | null;
+  /** Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /runs/{id}/access`). */
+  visibility: RunDetailVisibility;
+  /** What the organization may do with an `org` run. */
+  orgAccess: RunDetailOrgAccess;
   createdAt: string;
   updatedAt: string;
   /** Opaque identifier of the latest worker recovery. Null until the first recovery. Scheduled retries leave it unchanged. */
@@ -94,6 +100,8 @@ export interface RunDetail {
   rerunOf: string | null;
   /** Branches the run pushed, so the work of a run that failed is still reachable. */
   pushedBranches: RunPushedBranch[];
+  /** Whether you may act on the run: rerun, cancel, ask for fixes, boot or share its preview. */
+  canEdit: boolean;
 }
 
 export namespace RunDetail {
@@ -111,6 +119,10 @@ export namespace RunDetail {
   export const QaCoverageVerdict = RunDetailQaCoverageVerdict;
   export type MobileQaVerdict = RunDetailMobileQaVerdict;
   export const MobileQaVerdict = RunDetailMobileQaVerdict;
+  export type Visibility = RunDetailVisibility;
+  export const Visibility = RunDetailVisibility;
+  export type OrgAccess = RunDetailOrgAccess;
+  export const OrgAccess = RunDetailOrgAccess;
 }
 
 /**
@@ -161,6 +173,8 @@ export const runDetailResponse = core.cast.object(
       'error',
       'startedAt',
       'finishedAt',
+      'visibility',
+      'orgAccess',
       'createdAt',
       'updatedAt',
       'workerRecoveryId',
@@ -169,6 +183,7 @@ export const runDetailResponse = core.cast.object(
       'charged',
       'rerunOf',
       'pushedBranches',
+      'canEdit',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -218,6 +233,8 @@ export const runDetailResponse = core.cast.object(
       error: raw['error'],
       startedAt: raw['startedAt'],
       finishedAt: raw['finishedAt'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
       workerRecoveryId: raw['workerRecoveryId'],
@@ -230,6 +247,7 @@ export const runDetailResponse = core.cast.object(
             v == null ? v : runPushedBranchResponse.parse(v),
           )
         : (raw['pushedBranches'] as any),
+      canEdit: raw['canEdit'],
     };
   },
   [
@@ -265,6 +283,8 @@ export const runDetailResponse = core.cast.object(
     'error',
     'startedAt',
     'finishedAt',
+    'visibility',
+    'orgAccess',
     'createdAt',
     'updatedAt',
     'workerRecoveryId',
@@ -273,6 +293,7 @@ export const runDetailResponse = core.cast.object(
     'charged',
     'rerunOf',
     'pushedBranches',
+    'canEdit',
   ],
 );
 
@@ -326,6 +347,8 @@ export const runDetailRequest = core.cast.object(
       error: raw['error'],
       startedAt: raw['startedAt'],
       finishedAt: raw['finishedAt'],
+      visibility: raw['visibility'],
+      orgAccess: raw['orgAccess'],
       createdAt: raw['createdAt'],
       updatedAt: raw['updatedAt'],
       workerRecoveryId: raw['workerRecoveryId'],
@@ -338,6 +361,7 @@ export const runDetailRequest = core.cast.object(
             v == null ? v : runPushedBranchRequest.parse(v),
           )
         : (raw['pushedBranches'] as any),
+      canEdit: raw['canEdit'],
     };
   },
   [
@@ -373,6 +397,8 @@ export const runDetailRequest = core.cast.object(
     'error',
     'startedAt',
     'finishedAt',
+    'visibility',
+    'orgAccess',
     'createdAt',
     'updatedAt',
     'workerRecoveryId',
@@ -381,5 +407,6 @@ export const runDetailRequest = core.cast.object(
     'charged',
     'rerunOf',
     'pushedBranches',
+    'canEdit',
   ],
 );

@@ -208,6 +208,210 @@ await client.runs.getRun({
 </dl>
 </details>
 
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">getWhoSeesRun</a>({ ...params }) -> Atlantic.WorkAccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The run’s visibility, what the organization may do with it, and every member and group it is shared with.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.getWhoSeesRun({
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Atlantic.GetWhoSeesRunRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">changeWhoSeesRun</a>({ ...params }) -> Atlantic.WorkAccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Changes the run’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.changeWhoSeesRun({
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Atlantic.ChangeWhoSeesRunRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">shareRun</a>({ ...params }) -> Atlantic.WorkAccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces every member and group the run is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.shareRun({
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  body: {
+    grants: [
+      {
+        principalType: 'user',
+        principalId: 'ebdf685e-db96-4a74-bee8-0961be0479ac',
+        access: 'view',
+      },
+    ],
+  },
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Atlantic.ShareRunRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">cancelRun</a>({ ...params }) -> Atlantic.Run</code></summary>
 <dl>
 <dd>
@@ -1091,7 +1295,7 @@ The organization’s sessions, most recent activity first, without their threads
 await client.sessions.listSessions({
   organizationId: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   cursor: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 0.98,
+  limit: 5.04,
 });
 ```
 
@@ -1305,6 +1509,210 @@ await client.sessions.changeSession({
 <dd>
 
 **request:** `Atlantic.UpdateFactorySessionDto`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SessionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.sessions.<a href="/src/api/resources/sessions/client/Client.ts">getWhoSeesSession</a>({ ...params }) -> Atlantic.WorkAccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The session’s visibility, what the organization may do with it, and every member and group it is shared with.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.sessions.getWhoSeesSession({
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Atlantic.GetWhoSeesSessionRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SessionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.sessions.<a href="/src/api/resources/sessions/client/Client.ts">changeWhoSeesSession</a>({ ...params }) -> Atlantic.WorkAccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Changes the session’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.sessions.changeWhoSeesSession({
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Atlantic.ChangeWhoSeesSessionRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `SessionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.sessions.<a href="/src/api/resources/sessions/client/Client.ts">shareSession</a>({ ...params }) -> Atlantic.WorkAccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces every member and group the session is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.sessions.shareSession({
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  body: {
+    grants: [
+      {
+        principalType: 'user',
+        principalId: 'ebdf685e-db96-4a74-bee8-0961be0479ac',
+        access: 'view',
+      },
+    ],
+  },
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Atlantic.ShareSessionRequest`
 
 </dd>
 </dl>
@@ -1818,7 +2226,7 @@ A file of any type, up to 512 MB, is uploaded in three steps: 1. Call this with 
 await client.sessions.startUploadingFile({
   organizationId: '3065843a-ead4-4cbe-924c-c8ebbaaf55ee',
   name: 'name',
-  bytes: 121285964.38,
+  bytes: 475960395.89,
 });
 ```
 
@@ -2659,7 +3067,7 @@ await client.wiki.listWikiEntries({
   status: 'active',
   runId: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   ids: ['9e87fed6-5634-4f62-b06c-f71f2c14463f'],
-  minConfidence: 0.68,
+  minConfidence: 0.41,
 });
 ```
 
@@ -3196,7 +3604,7 @@ Starts writing the repository’s wiki, or writing it again from the latest comm
 ```typescript
 await client.wiki.generateRepositoryWiki({
   organizationId: '26760b72-ab32-40ef-bbb2-65de3b5a8a5d',
-  repository: 'M-1wAUP/QNgm4u',
+  repository: 'AUPeQNgm4/_B.JvQM1',
 });
 ```
 
