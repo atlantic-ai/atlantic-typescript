@@ -380,6 +380,14 @@ export class RunsClient extends BaseService {
         key: 'exceptOutcome',
         value: request.exceptOutcome,
       })
+      .addQueryParam({
+        key: 'repository',
+        value: request.repository,
+      })
+      .addQueryParam({
+        key: 'search',
+        value: request.search,
+      })
       .build();
     return this.client.callWithRawResponse<Atlantic.RunListItem[]>(_request);
   }
@@ -1619,6 +1627,14 @@ A task start is safe to retry: the same `streamId` returns the run the first req
       .addQueryParam({
         key: 'organizationId',
         value: request.organizationId,
+      })
+      .addQueryParam({
+        key: 'repository',
+        value: request.repository,
+      })
+      .addQueryParam({
+        key: 'search',
+        value: request.search,
       })
       .build();
     return this.client.callWithRawResponse<Atlantic.RunCounts>(_request);
