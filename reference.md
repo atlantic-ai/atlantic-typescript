@@ -36,6 +36,8 @@ await client.runs.listRuns({
   limit: 8.08,
   outcome: 'merged,closed',
   exceptOutcome: 'cancelled,nothing_to_do',
+  repository: 'repository',
+  search: 'search',
 });
 ```
 
@@ -1227,6 +1229,8 @@ How many runs the organization has, in all and under each outcome `GET /runs` fi
 ```typescript
 await client.runs.countRuns({
   organizationId: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  repository: 'repository',
+  search: 'search',
 });
 ```
 

@@ -12,6 +12,10 @@ import {
 } from './RunPullRequest';
 
 export interface RunListItem {
+  /** Single target when unambiguous, otherwise empty. */
+  targetRepos: string[];
+  /** Repositories selected by routing, when available. */
+  determinedRepos: string[] | null;
   id: string;
   title: string | null;
   problemSummary: string | null;
@@ -59,6 +63,8 @@ export const runListItemResponse = core.cast.object(
       return raw;
     }
     const __declaredKeys = new Set<string>([
+      'targetRepos',
+      'determinedRepos',
       'id',
       'title',
       'problemSummary',
@@ -81,6 +87,8 @@ export const runListItemResponse = core.cast.object(
     }
     return {
       ...__extras,
+      targetRepos: raw['targetRepos'],
+      determinedRepos: raw['determinedRepos'],
       id: raw['id'],
       title: raw['title'],
       problemSummary: raw['problemSummary'],
@@ -105,6 +113,8 @@ export const runListItemResponse = core.cast.object(
     };
   },
   [
+    'targetRepos',
+    'determinedRepos',
     'id',
     'title',
     'problemSummary',
@@ -131,6 +141,8 @@ export const runListItemRequest = core.cast.object(
       return raw;
     }
     return {
+      targetRepos: raw['targetRepos'],
+      determinedRepos: raw['determinedRepos'],
       id: raw['id'],
       title: raw['title'],
       problemSummary: raw['problemSummary'],
@@ -155,6 +167,8 @@ export const runListItemRequest = core.cast.object(
     };
   },
   [
+    'targetRepos',
+    'determinedRepos',
     'id',
     'title',
     'problemSummary',

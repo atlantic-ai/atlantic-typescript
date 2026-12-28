@@ -9,4 +9,8 @@ export interface ListRunsRequest {
   outcome?: string;
   /** Only runs with none of these outcomes, comma-separated (at most 20). */
   exceptOutcome?: string;
+  /** Exact owner/repo from PRs, routing or a single target. */
+  repository?: string;
+  /** Literal text in a run title or summary. */
+  search?: string;
 }
